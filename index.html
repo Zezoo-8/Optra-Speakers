@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#080a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Optra Speakers" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Optra Speakers</title>
+  <style>
+    :root {
+      --bg: #080a0f;
+      --card: #111520;
+      --card-2: #192030;
+      --accent: #00e5a0;
+      --accent-soft: rgba(0, 229, 160, 0.14);
+      --danger: #ff4d6d;
+      --warn: #ffb703;
+      --text: #f3f6fc;
+      --muted: #8a94ac;
+      --border: #232b3e;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+      padding-bottom: 42px;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--danger);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot.ok { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .dot.syncing { background: var(--warn); }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .room-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    button {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--card-2);
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary {
+      background: var(--accent);
+      color: #04150e;
+      border-color: var(--accent);
+    }
+    button.dark-mode-btn {
+      background: #040507;
+      border-color: #2f3a52;
+      color: #dbe4f8;
+      width: 100%;
+      margin-top: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    button.danger {
+      background: rgba(255, 77, 109, 0.14);
+      color: var(--danger);
+      border-color: rgba(255, 77, 109, 0.35);
+    }
+
+    .config-warn {
+      background: rgba(255, 77, 109, 0.14);
+      border: 1px solid rgba(255, 77, 109, 0.45);
+      color: #ffd0d9;
+      padding: 11px 13px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+
+    .player-stage {
+      width: 100%;
+      min-height: 200px;
+      background: #04060a;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+
+    #yt-container, #sc-frame {
+      width: 100%;
+      height: 205px;
+      border: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    .audio-visual {
+      text-align: center;
+      padding: 24px 16px;
+    }
+    .audio-visual .icon { font-size: 2.5rem; margin-bottom: 8px; }
+
+    .sync-banner {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 10, 15, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      z-index: 6;
+      font-weight: 800;
+      font-size: 1.08rem;
+      color: var(--accent);
+      backdrop-filter: blur(4px);
+      text-align: center;
+      padding: 16px;
+    }
+
+    .tap-resume-banner {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 10, 15, 0.82);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 7;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .track-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 12px 0 6px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .seek-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      direction: ltr;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 6px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.45fr 1fr;
+      gap: 8px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+    }
+    .tab-btn.active {
+      background: var(--card-2);
+      color: var(--accent);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-results {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .result-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    .result-thumb {
+      width: 68px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 8px;
+      flex-shrink: 0;
+      background: #151a27;
+    }
+
+    .result-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .result-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .result-channel {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .result-actions button {
+      padding: 6px 9px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+    }
+
+    .add-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .add-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .hint {
+      font-size: 0.79rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .alert-box {
+      background: rgba(255, 183, 3, 0.12);
+      border: 1px solid rgba(255, 183, 3, 0.35);
+      color: #ffd166;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    .offset-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .offset-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.89rem;
+    }
+
+    .offset-val {
+      font-weight: 800;
+      color: var(--accent);
+      direction: ltr;
+    }
+
+    .offset-btns {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      direction: ltr;
+    }
+    .offset-btns button {
+      padding: 9px 4px;
+      font-size: 0.82rem;
+    }
+
+    .queue-header {
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 11px;
+      font-size: 0.86rem;
+    }
+
+    .queue-meta {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .queue-btns {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .queue-btns button {
+      padding: 5px 8px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+    }
+
+    /* Fullscreen Audio Unlock Gate */
+    #unlock-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 15, 0.97);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 15px;
+    }
+
+    #unlock-overlay h2 { margin: 0; font-size: 1.55rem; }
+    #unlock-overlay p { margin: 0; color: var(--muted); max-width: 340px; line-height: 1.55; font-size: 0.94rem; }
+    #unlock-btn {
+      padding: 16px 28px;
+      font-size: 1.08rem;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    /* Pure Black OLED Car Mode */
+    #black-mode-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .black-mode-inner {
+      opacity: 0.28;
+      transition: opacity 0.25s ease;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    #black-mode-overlay.holding .black-mode-inner {
+      opacity: 0.75;
+    }
+
+    .black-title {
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .black-sub {
+      color: #a0a8ba;
+      font-size: 0.78rem;
+    }
+
+    .hold-ring {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      margin-top: 8px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    #black-mode-overlay.holding .hold-ring {
+      border-color: var(--accent);
+      transform: scale(1.12);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      z-index: 1500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Audio Unlock Gate -->
+  <div id="unlock-overlay">
+    <div style="font-size: 3.3rem;">🚗🔊</div>
+    <h2>Optra Speakers</h2>
+    <p>اضغط الزرار لتفعيل الصوت ومنع الشاشة تقفل ومزامنة الساعة مع باقي الموبايلات بالمللي ثانية.</p>
+    <button id="unlock-btn" class="primary">تفعيل الصوت والمزامنة</button>
+  </div>
+
+  <!-- Pure Black OLED Car Mode -->
+  <div id="black-mode-overlay" class="hidden">
+    <div class="black-mode-inner">
+      <div style="font-size: 0.78rem; letter-spacing: 1px; color: #00e5a0;">OPTRA SPEAKERS • SYNC ON</div>
+      <div class="black-title" id="black-track-title">مفيش أغنية شغالة</div>
+      <div class="black-sub">اضغط مرتين أو ضغطة مطوّلة لإلغاء الشاشة السودة</div>
+      <div class="hold-ring">🌙</div>
+    </div>
+  </div>
+
+  <div class="app">
+    <!-- Unconfigured Worker Warning -->
+    <div id="config-warn" class="config-warn hidden">
+      ⚠️ <b>تنبيه إعداد:</b> لسه محطتش رابط الـ Cloudflare Worker في ملف <code>index.html</code> (السطر بتاع <code>WORKER_WS_URL</code>). عدّله برابط السيرفر بتاعك عشان الاتصال والسيرش يشتغلوا.
+    </div>
+
+    <!-- Top Status & Room -->
+    <div class="card">
+      <div class="topbar">
+        <div class="brand">
+          <span id="conn-dot" class="dot"></span>
+          Optra Speakers
+        </div>
+        <div class="badges">
+          <span class="badge" id="peers-badge">👥 1</span>
+          <span class="badge" id="ping-badge" dir="ltr">-- ms</span>
+        </div>
+      </div>
+
+      <div class="room-row">
+        <input type="text" id="room-input" placeholder="كود الغرفة (مثلاً OPTRA)" maxlength="16" dir="ltr" />
+        <button id="join-room-btn">دخول</button>
+        <button id="share-room-btn" class="primary">مشاركة</button>
+      </div>
+    </div>
+
+    <!-- Player Card -->
+    <div class="card">
+      <div class="player-stage">
+        <div id="sync-banner" class="sync-banner hidden">
+          <span id="sync-banner-text">جاري التزامن...</span>
+        </div>
+
+        <div id="tap-resume-banner" class="tap-resume-banner hidden">
+          <div style="font-size: 0.92rem; color: #e2e8f5;">المتصفح وقف التشغيل التلقائي على موبايلك</div>
+          <button id="tap-resume-btn" class="primary">▶️ اضغط لتشغيل الصوت في التزامن</button>
+        </div>
+
+        <div id="idle-view" class="audio-visual">
+          <div class="icon">🎵</div>
+          <div style="color: var(--muted); font-size: 0.9rem;">ابحث عن أغنية أو حط رابط تحت عشان تبدأ</div>
+        </div>
+
+        <div id="yt-wrapper" class="hidden" style="width:100%;">
+          <div id="yt-container"></div>
+        </div>
+
+        <iframe id="sc-frame" class="hidden" allow="autoplay"></iframe>
+
+        <div id="audio-view" class="audio-visual hidden">
+          <div class="icon">⚡🎧</div>
+          <div style="color: var(--accent); font-weight: 700;">وضع Ultra Sync (MP3 مباشر)</div>
+          <audio id="direct-audio" preload="auto" playsinline></audio>
+        </div>
+      </div>
+
+      <div class="track-title" id="track-title">مفيش أغنية شغالة دلوقتي</div>
+
+      <div class="seek-wrap">
+        <span id="cur-time">0:00</span>
+        <input type="range" id="seek-bar" min="0" max="100" value="0" step="1" />
+        <span id="dur-time">0:00</span>
+      </div>
+
+      <div class="controls">
+        <button id="resync-btn">🔄 ظبط تاني</button>
+        <button id="play-pause-btn" class="primary">▶️ تشغيل</button>
+        <button id="next-btn">⏭️ التالي</button>
+      </div>
+
+      <button id="black-mode-btn" class="dark-mode-btn">
+        🌙 الشاشة السودة (توفير بطارية ومنع قفل الصوت)
+      </button>
+    </div>
+
+    <!-- Search & Add Song Card -->
+    <div class="card">
+      <div class="tabs">
+        <button id="tab-search" class="tab-btn active">🔍 بحث يوتيوب</button>
+        <button id="tab-link" class="tab-btn">🔗 رابط مباشر</button>
+      </div>
+
+      <!-- YouTube Search Panel -->
+      <div id="panel-search">
+        <div class="search-row">
+          <input type="text" id="search-input" placeholder="اكتب اسم الأغنية أو المطرب..." />
+          <button id="search-btn" class="primary">بحث</button>
+        </div>
+        <div id="search-error" class="alert-box hidden"></div>
+        <div id="search-results" class="search-results"></div>
+      </div>
+
+      <!-- Direct URL Panel -->
+      <div id="panel-link" class="add-box hidden">
+        <input type="text" id="url-input" placeholder="حط لينك YouTube / YT Music / SoundCloud / MP3" dir="ltr" />
+        <div class="add-actions">
+          <button id="play-now-btn" class="primary">شغّل دلوقتي</button>
+          <button id="add-queue-btn">+ ضيف للطابور</button>
+        </div>
+        <div id="source-warning" class="alert-box hidden"></div>
+        <div class="hint">
+          يدعم: <b>YouTube</b> و <b>YouTube Music</b> و <b>SoundCloud</b> وروابط <b>MP3</b> المباشرة.
+        </div>
+      </div>
+    </div>
+
+    <!-- Per-Phone Latency Calibration -->
+    <div class="card offset-box">
+      <div class="offset-header">
+        <span>🎛️ معايرة سماعة موبايلك (لمنع الصدى)</span>
+        <span class="offset-val" id="offset-label">0 ms</span>
+      </div>
+      <div class="offset-btns">
+        <button data-delta="-50">-50</button>
+        <button data-delta="-10">-10</button>
+        <button data-reset="1">0</button>
+        <button data-delta="10">+10</button>
+        <button data-delta="50">+50</button>
+      </div>
+      <div class="hint">
+        لو صوت موبايلك متأخر عن الباقي زوّد بالموجب (<b>+</b>)، ولو سابقهم قلّل بالسالب (<b>-</b>). بيتحفظ تلقائيًا.
+      </div>
+    </div>
+
+    <!-- Queue Card -->
+    <div class="card">
+      <div class="queue-header">
+        <span>📋 قائمة الانتظار (<span id="queue-count">0</span>)</span>
+        <button id="clear-queue-btn" class="danger hidden" style="padding: 5px 10px; font-size: 0.76rem;">مسح الكل</button>
+      </div>
+      <div id="queue-list" class="queue-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Official Player APIs -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="https://w.soundcloud.com/player/api.js"></script>
+
+  <script>
+    // =========================================================================
+    // 👇 التعديل الوحيد المطلوب: حط رابط الـ Cloudflare Worker بتاعك هنا (wss://)
+    // =========================================================================
+    const WORKER_WS_URL = "wss://optra-speakers.YOUR-SUBDOMAIN.workers.dev";
+    // =========================================================================
+
+    const WORKER_HTTP_URL = WORKER_WS_URL.replace(/^wss:/i, "https:").replace(/^ws:/i, "http:").replace(/\/+$/, "");
+
+    let ws = null;
+    let roomCode = new URLSearchParams(location.search).get("room") || "OPTRA";
+    roomCode = roomCode.toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 16) || "OPTRA";
+
+    let unlocked = false;
+    let wakeLock = null;
+    let roomState = null;
+
+    // NTP Clock Sync
+    let serverTimeOffset = 0;
+    let pingSamples = [];
+    let pingTimer = null;
+
+    // Local device speaker latency calibration
+    let localOffsetMs = Number(localStorage.getItem("optra_speakers_offset_ms") || 0);
+
+    // Players
+    let ytReady = false;
+    let ytPlayer = null;
+    let currentLoadedUrl = "";
+    let scWidget = null;
+    let scReady = false;
+    let scDurationSec = 0;
+    const directAudio = document.getElementById("direct-audio");
+
+    let scheduledTimer = null;
+    let countdownInterval = null;
+    let lastHardSeekAt = 0;
+    let ytPlayAttemptedAt = 0;
+    let isUserSeeking = false;
+
+    const $ = (id) => document.getElementById(id);
+    $("room-input").value = roomCode;
+    updateOffsetUI();
+
+    if (WORKER_WS_URL.includes("YOUR-SUBDOMAIN")) {
+      $("config-warn").classList.remove("hidden");
+    }
+
+    function escapeHtml(str = "") {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function getServerTime() {
+      return Date.now() + serverTimeOffset;
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function updateMediaSession(state) {
+      if (!("mediaSession" in navigator) || !state) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: state.title || "Optra Speakers",
+          artist: `Room: ${roomCode}`,
+          album: "Optra Speakers",
+          artwork: state.thumbnail ? [{ src: state.thumbnail, sizes: "320x180", type: "image/jpeg" }] : []
+        });
+        navigator.mediaSession.setActionHandler("play", () => {
+          sendWS({ type: "play", trackOffset: roomState?.trackOffset || 0 });
+        });
+        navigator.mediaSession.setActionHandler("pause", () => {
+          sendWS({ type: "pause", trackOffset: getTargetPosition(roomState) });
+        });
+        navigator.mediaSession.setActionHandler("nexttrack", () => {
+          sendWS({ type: "nextTrack", auto: false });
+        });
+      } catch (_) {}
+    }
+
+    // ==================== URL Parser ====================
+    function parseMediaUrl(raw) {
+      const url = raw.trim();
+      if (!url) return null;
+
+      if (/open\.spotify\.com|spotify\.link/i.test(url)) return { blocked: "Spotify" };
+      if (/anghami\.com/i.test(url)) return { blocked: "Anghami" };
+
+      const ytMatch = url.match(
+        /(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|music\.youtube\.com\/watch\?.*v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+      );
+      if (ytMatch) {
+        return {
+          source: "youtube",
+          videoId: ytMatch[1],
+          url: `https://www.youtube.com/watch?v=${ytMatch[1]}`,
+          title: `YouTube (${ytMatch[1]})`,
+          thumbnail: `https://i.ytimg.com/vi/${ytMatch[1]}/mqdefault.jpg`
+        };
+      }
+
+      if (/soundcloud\.com\/.+/i.test(url) || /on\.soundcloud\.com\/.+/i.test(url)) {
+        const cleanName = decodeURIComponent(url.split("/").filter(Boolean).pop() || "SoundCloud Track")
+          .replace(/[-_]/g, " ")
+          .split("?")[0];
+        return {
+          source: "soundcloud",
+          videoId: "",
+          url,
+          title: `SoundCloud: ${cleanName}`,
+          thumbnail: ""
+        };
+      }
+
+      if (/^https?:\/\/.+\.(mp3|m4a|wav|ogg|aac|flac)(\?.*)?$/i.test(url)) {
+        const name = decodeURIComponent(url.split("/").pop().split("?")[0]);
+        return {
+          source: "audio",
+          videoId: "",
+          url,
+          title: name,
+          thumbnail: ""
+        };
+      }
+
+      return { invalid: true };
+    }
+
+    // ==================== YouTube IFrame API ====================
+    window.onYouTubeIframeAPIReady = function () {
+      ytReady = true;
+      ytPlayer = new YT.Player("yt-container", {
+        height: "205",
+        width: "100%",
+        playerVars: {
+          playsinline: 1,
+          controls: 1,
+          rel: 0,
+          modestbranding: 1,
+          enablejsapi: 1
+        },
+        events: {
+          onReady: () => {
+            if (unlocked && roomState && roomState.source === "youtube") {
+              applyRoomState(roomState, true);
+            }
+          },
+          onStateChange: (e) => {
+            if (e.data === YT.PlayerState.PLAYING) {
+              $("tap-resume-banner").classList.add("hidden");
+              const data = ytPlayer.getVideoData?.();
+              if (data && data.title) {
+                $("track-title").textContent = data.title;
+                $("black-track-title").textContent = data.title;
+              }
+            }
+            if (e.data === YT.PlayerState.ENDED && roomState && roomState.source === "youtube") {
+              sendWS({ type: "nextTrack", auto: true, finishedUrl: roomState.url });
+            }
+          }
+        }
+      });
+    };
+
+    // ==================== Direct Audio Events ====================
+    directAudio.addEventListener("playing", () => {
+      $("tap-resume-banner").classList.add("hidden");
+    });
+    directAudio.addEventListener("ended", () => {
+      if (roomState && roomState.source === "audio") {
+        sendWS({ type: "nextTrack", auto: true, finishedUrl: roomState.url });
+      }
+    });
+
+    // ==================== WebSocket & NTP Sync ====================
+    function connectWS() {
+      if (WORKER_WS_URL.includes("YOUR-SUBDOMAIN")) return;
+
+      if (ws) {
+        ws.onclose = null;
+        ws.close();
+      }
+
+      setConnDot("syncing");
+      const endpoint = `${WORKER_WS_URL}?room=${encodeURIComponent(roomCode)}`;
+      ws = new WebSocket(endpoint);
+
+      ws.onopen = () => {
+        setConnDot("ok");
+        runClockSyncBurst();
+        clearInterval(pingTimer);
+        pingTimer = setInterval(runClockSyncBurst, 20000);
+      };
+
+      ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+
+        if (msg.type === "pong") {
+          const t3 = Date.now();
+          const rtt = t3 - msg.t0;
+          const offset = msg.serverTime - (msg.t0 + rtt / 2);
+          pingSamples.push({ rtt, offset });
+
+          if (pingSamples.length >= 4) {
+            const sorted = [...pingSamples].sort((a, b) => a.rtt - b.rtt).slice(0, 4);
+            const avgOffset = sorted.reduce((s, x) => s + x.offset, 0) / sorted.length;
+            const bestRtt = sorted[0].rtt;
+            serverTimeOffset = avgOffset;
+            $("ping-badge").textContent = `${Math.round(bestRtt)} ms`;
+          }
+          return;
+        }
+
+        if (msg.type === "peers") {
+          $("peers-badge").textContent = `👥 ${msg.peers}`;
+          return;
+        }
+
+        if (msg.type === "state") {
+          if (msg.peers) $("peers-badge").textContent = `👥 ${msg.peers}`;
+          roomState = msg.state;
+          renderQueue();
+          updatePlayPauseBtn();
+          updateMediaSession(roomState);
+          if (unlocked) applyRoomState(roomState, false);
+        }
+      };
+
+      ws.onclose = () => {
+        setConnDot("off");
+        clearInterval(pingTimer);
+        setTimeout(connectWS, 2500);
+      };
+
+      ws.onerror = () => ws.close();
+    }
+
+    function runClockSyncBurst() {
+      if (!ws || ws.readyState !== 1) return;
+      pingSamples = [];
+      for (let i = 0; i < 8; i++) {
+        setTimeout(() => {
+          if (ws && ws.readyState === 1) {
+            ws.send(JSON.stringify({ type: "ping", t0: Date.now() }));
+          }
+        }, i * 140);
+      }
+    }
+
+    function sendWS(obj) {
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify(obj));
+      } else {
+        toast("جاري إعادة الاتصال بالسيرفر...");
+      }
+    }
+
+    function setConnDot(mode) {
+      const dot = $("conn-dot");
+      dot.className = "dot" + (mode === "ok" ? " ok" : mode === "syncing" ? " syncing" : "");
+    }
+
+    // ==================== Sync Playback Engine ====================
+    function stopAllPlayers() {
+      clearTimeout(scheduledTimer);
+      clearInterval(countdownInterval);
+      $("sync-banner").classList.add("hidden");
+      $("tap-resume-banner").classList.add("hidden");
+
+      if (ytPlayer && ytPlayer.pauseVideo) {
+        try { ytPlayer.pauseVideo(); } catch (_) {}
+      }
+      if (scWidget) {
+        try { scWidget.pause(); } catch (_) {}
+      }
+      directAudio.pause();
+    }
+
+    function showStage(source) {
+      $("idle-view").classList.toggle("hidden", !!source);
+      $("yt-wrapper").classList.toggle("hidden", source !== "youtube");
+      $("sc-frame").classList.toggle("hidden", source !== "soundcloud");
+      $("audio-view").classList.toggle("hidden", source !== "audio");
+    }
+
+    function getTargetPosition(state) {
+      if (!state) return 0;
+      if (state.status !== "playing") return state.trackOffset;
+      const elapsed = (getServerTime() - state.startAtServerTime) / 1000;
+      return Math.max(0, state.trackOffset + elapsed + localOffsetMs / 1000);
+    }
+
+    function applyRoomState(state, forceReload) {
+      if (!state || !state.source) {
+        stopAllPlayers();
+        showStage(null);
+        $("track-title").textContent = "مفيش أغنية شغالة دلوقتي";
+        $("black-track-title").textContent = "مفيش أغنية شغالة";
+        return;
+      }
+
+      showStage(state.source);
+      const displayTitle = state.title || "أغنية شغالة";
+      $("track-title").textContent = displayTitle;
+      $("black-track-title").textContent = displayTitle;
+
+      const isNewTrack = forceReload || currentLoadedUrl !== state.url;
+      if (isNewTrack) {
+        stopAllPlayers();
+        currentLoadedUrl = state.url;
+        loadSourceMedia(state);
+      }
+
+      clearTimeout(scheduledTimer);
+      clearInterval(countdownInterval);
+
+      if (state.status === "paused") {
+        $("sync-banner").classList.add("hidden");
+        $("tap-resume-banner").classList.add("hidden");
+        pauseActivePlayer(state.source, state.trackOffset);
+        return;
+      }
+
+      const waitMs = state.startAtServerTime - getServerTime() - localOffsetMs;
+
+      if (waitMs > 120) {
+        pauseActivePlayer(state.source, state.trackOffset);
+        $("sync-banner").classList.remove("hidden");
+
+        const updateCountdown = () => {
+          const left = Math.max(0, (state.startAtServerTime - getServerTime()) / 1000);
+          $("sync-banner-text").textContent = `⚡ مزامنة التشغيل خلال ${left.toFixed(1)} ث...`;
+        };
+        updateCountdown();
+        countdownInterval = setInterval(updateCountdown, 100);
+
+        scheduledTimer = setTimeout(() => {
+          clearInterval(countdownInterval);
+          $("sync-banner").classList.add("hidden");
+          startActivePlayer(state.source, state.trackOffset);
+        }, waitMs);
+      } else {
+        $("sync-banner").classList.add("hidden");
+        const target = getTargetPosition(state);
+        startActivePlayer(state.source, target);
+      }
+    }
+
+    function loadSourceMedia(state) {
+      if (state.source === "youtube" && ytReady && ytPlayer && ytPlayer.cueVideoById) {
+        ytPlayer.cueVideoById({ videoId: state.videoId, startSeconds: state.trackOffset });
+      } else if (state.source === "soundcloud") {
+        scReady = false;
+        const iframe = $("sc-frame");
+        iframe.src =
+          "https://w.soundcloud.com/player/?url=" +
+          encodeURIComponent(state.url) +
+          "&auto_play=false&hide_related=true&show_comments=false&show_user=true&visual=true";
+        scWidget = SC.Widget(iframe);
+        scWidget.bind(SC.Widget.Events.READY, () => {
+          scReady = true;
+          scWidget.getDuration((d) => (scDurationSec = d / 1000));
+          scWidget.getCurrentSound((s) => {
+            if (s && s.title) {
+              $("track-title").textContent = s.title;
+              $("black-track-title").textContent = s.title;
+            }
+          });
+          if (roomState && roomState.status === "playing") {
+            const target = getTargetPosition(roomState);
+            scWidget.seekTo(target * 1000);
+            scWidget.play();
+          }
+        });
+        scWidget.bind(SC.Widget.Events.FINISH, () => {
+          if (roomState && roomState.source === "soundcloud") {
+            sendWS({ type: "nextTrack", auto: true, finishedUrl: roomState.url });
+          }
+        });
+      } else if (state.source === "audio") {
+        directAudio.src = state.url;
+        directAudio.load();
+      }
+    }
+
+    function startActivePlayer(source, posSec) {
+      lastHardSeekAt = Date.now();
+      ytPlayAttemptedAt = Date.now();
+
+      if (source === "youtube" && ytPlayer && ytPlayer.seekTo) {
+        ytPlayer.seekTo(posSec, true);
+        ytPlayer.playVideo();
+      } else if (source === "soundcloud" && scWidget && scReady) {
+        scWidget.seekTo(posSec * 1000);
+        scWidget.play();
+      } else if (source === "audio") {
+        directAudio.playbackRate = 1.0;
+        directAudio.currentTime = posSec;
+        directAudio.play().catch(() => {
+          $("tap-resume-banner").classList.remove("hidden");
+        });
+      }
+    }
+
+    function pauseActivePlayer(source, posSec) {
+      if (source === "youtube" && ytPlayer && ytPlayer.pauseVideo) {
+        try {
+          ytPlayer.pauseVideo();
+          ytPlayer.seekTo(posSec, true);
+        } catch (_) {}
+      } else if (source === "soundcloud" && scWidget && scReady) {
+        scWidget.pause();
+        scWidget.seekTo(posSec * 1000);
+      } else if (source === "audio") {
+        directAudio.pause();
+        if (isFinite(posSec)) directAudio.currentTime = posSec;
+      }
+    }
+
+    // ==================== Continuous Drift Correction Loop ====================
+    setInterval(() => {
+      if (!unlocked || !roomState || !roomState.source) return;
+
+      const isPlaying =
+        roomState.status === "playing" && getServerTime() >= roomState.startAtServerTime;
+      const target = getTargetPosition(roomState);
+
+      if (!isUserSeeking) {
+        let dur = 0;
+        if (roomState.source === "youtube" && ytPlayer?.getDuration) dur = ytPlayer.getDuration() || 0;
+        else if (roomState.source === "soundcloud") dur = scDurationSec || 0;
+        else if (roomState.source === "audio") dur = directAudio.duration || 0;
+
+        $("cur-time").textContent = formatTime(target);
+        $("dur-time").textContent = formatTime(dur);
+        if (dur > 0) {
+          $("seek-bar").max = Math.floor(dur);
+          $("seek-bar").value = Math.min(Math.floor(dur), Math.floor(target));
+        }
+      }
+
+      if (!isPlaying) return;
+
+      const now = Date.now();
+
+      // 1. Direct Audio micro-speed drift correction (<20ms accuracy)
+      if (roomState.source === "audio" && !directAudio.paused && directAudio.readyState >= 2) {
+        const diff = target - directAudio.currentTime;
+        if (Math.abs(diff) > 0.35 && now - lastHardSeekAt > 1500) {
+          directAudio.playbackRate = 1.0;
+          directAudio.currentTime = target;
+          lastHardSeekAt = now;
+        } else if (Math.abs(diff) > 0.03) {
+          directAudio.playbackRate = diff > 0 ? 1.035 : 0.965;
+        } else {
+          directAudio.playbackRate = 1.0;
+        }
+      }
+
+      // 2. YouTube IFrame drift correction + mobile autoplay block detector
+      if (roomState.source === "youtube" && ytPlayer?.getPlayerState) {
+        const st = ytPlayer.getPlayerState();
+        if (st === 1) {
+          $("tap-resume-banner").classList.add("hidden");
+          const diff = target - ytPlayer.getCurrentTime();
+          if (Math.abs(diff) > 0.28 && now - lastHardSeekAt > 2800) {
+            ytPlayer.seekTo(target + 0.12, true);
+            lastHardSeekAt = now;
+          }
+        } else if ((st === -1 || st === 5 || st === 2) && now - ytPlayAttemptedAt > 2200) {
+          // Mobile Safari/Chrome blocked unmuted autoplay -> show 1-tap resume
+          $("tap-resume-banner").classList.remove("hidden");
+        }
+      }
+
+      // 3. SoundCloud Widget
+      if (roomState.source === "soundcloud" && scWidget && scReady) {
+        scWidget.getPosition((ms) => {
+          const diff = target - ms / 1000;
+          if (Math.abs(diff) > 0.35 && Date.now() - lastHardSeekAt > 3000) {
+            scWidget.seekTo((target + 0.12) * 1000);
+            lastHardSeekAt = Date.now();
+          }
+        });
+      }
+    }, 500);
+
+    // ==================== YouTube Direct Search ====================
+    async function performSearch() {
+      const q = $("search-input").value.trim();
+      const errBox = $("search-error");
+      const resultsBox = $("search-results");
+      errBox.classList.add("hidden");
+
+      if (!q) return;
+
+      if (WORKER_WS_URL.includes("YOUR-SUBDOMAIN")) {
+        errBox.textContent = "حط رابط الـ Cloudflare Worker في index.html الأول عشان السيرش يشتغل.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const btn = $("search-btn");
+      btn.disabled = true;
+      btn.textContent = "جاري...";
+      resultsBox.innerHTML = `<div class="hint" style="text-align:center; padding:12px;">جاري البحث في يوتيوب...</div>`;
+
+      try {
+        const res = await fetch(`${WORKER_HTTP_URL}/api/search?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+
+        if (!res.ok) {
+          resultsBox.innerHTML = "";
+          if (data.error === "MISSING_API_KEY") {
+            errBox.innerHTML =
+              "مفتاح يوتيوب (<code>YOUTUBE_API_KEY</code>) مش متضاف في إعدادات Cloudflare Worker لسه. شوف ملف <b>README.md</b> عشان تضيفه في دقيقتين (أو استخدم تبويب <b>رابط مباشر</b> دلوقتي).";
+          } else if (data.error === "quotaExceeded") {
+            errBox.textContent = "تم استهلاك حصة البحث اليومية المجانية من يوتيوب. استخدم تبويب 'رابط مباشر' لحد بكرة.";
+          } else {
+            errBox.textContent = `مشكلة في البحث: ${data.message || data.error}`;
+          }
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        if (!data.items || !data.items.length) {
+          resultsBox.innerHTML = `<div class="hint" style="text-align:center; padding:12px;">مفيش نتائج بالاسم ده. جرب كلمة تانية.</div>`;
+          return;
+        }
+
+        window._lastSearchItems = data.items;
+        resultsBox.innerHTML = data.items
+          .map(
+            (item, idx) => `
+            <div class="result-item">
+              <img class="result-thumb" src="${escapeHtml(item.thumbnail)}" alt="" loading="lazy" />
+              <div class="result-info">
+                <div class="result-title">${escapeHtml(item.title)}</div>
+                <div class="result-channel">${escapeHtml(item.channel)}</div>
+              </div>
+              <div class="result-actions">
+                <button class="primary" onclick="pickSearch(${idx}, true)">▶️ شغّل</button>
+                <button onclick="pickSearch(${idx}, false)">+ طابور</button>
+              </div>
+            </div>`
+          )
+          .join("");
+      } catch (err) {
+        resultsBox.innerHTML = "";
+        errBox.textContent = "تعذّر الاتصال بسيرفر البحث. تأكد من الإنترنت ومن رابط الـ Worker.";
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "بحث";
+      }
+    }
+
+    window.pickSearch = (idx, playNow) => {
+      const item = window._lastSearchItems?.[idx];
+      if (!item) return;
+      if (playNow || !roomState?.source) {
+        sendWS({ type: "setTrack", ...item });
+        toast("جاري تشغيل الأغنية عند الكل...");
+      } else {
+        sendWS({ type: "addQueue", ...item });
+        toast("تمت الإضافة للطابور");
+      }
+    };
+
+    $("search-btn").addEventListener("click", performSearch);
+    $("search-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") performSearch();
+    });
+
+    // Tabs switching
+    $("tab-search").addEventListener("click", () => {
+      $("tab-search").classList.add("active");
+      $("tab-link").classList.remove("active");
+      $("panel-search").classList.remove("hidden");
+      $("panel-link").classList.add("hidden");
+    });
+    $("tab-link").addEventListener("click", () => {
+      $("tab-link").classList.add("active");
+      $("tab-search").classList.remove("active");
+      $("panel-link").classList.remove("hidden");
+      $("panel-search").classList.add("hidden");
+    });
+
+    // ==================== Black Mode (OLED Dimmer) ====================
+    const blackOverlay = $("black-mode-overlay");
+    let holdExitTimer = null;
+    let lastBlackTap = 0;
+
+    async function requestWakeLock() {
+      if ("wakeLock" in navigator) {
+        try {
+          wakeLock = await navigator.wakeLock.request("screen");
+        } catch (_) {}
+      }
+    }
+
+    $("black-mode-btn").addEventListener("click", async () => {
+      await requestWakeLock();
+      blackOverlay.classList.remove("hidden");
+      try {
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (_) {}
+    });
+
+    function exitBlackMode() {
+      blackOverlay.classList.add("hidden");
+      blackOverlay.classList.remove("holding");
+      clearTimeout(holdExitTimer);
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      } catch (_) {}
+    }
+
+    blackOverlay.addEventListener("pointerdown", () => {
+      const now = Date.now();
+      if (now - lastBlackTap < 360) {
+        exitBlackMode();
+        lastBlackTap = 0;
+        return;
+      }
+      lastBlackTap = now;
+      blackOverlay.classList.add("holding");
+      clearTimeout(holdExitTimer);
+      holdExitTimer = setTimeout(() => {
+        exitBlackMode();
+      }, 750);
+    });
+
+    const cancelHold = () => {
+      blackOverlay.classList.remove("holding");
+      clearTimeout(holdExitTimer);
+    };
+    blackOverlay.addEventListener("pointerup", cancelHold);
+    blackOverlay.addEventListener("pointercancel", cancelHold);
+
+    // ==================== Core Controls & Unlock ====================
+    $("unlock-btn").addEventListener("click", async () => {
+      unlocked = true;
+      $("unlock-overlay").classList.add("hidden");
+
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        await ctx.resume();
+      } catch (_) {}
+
+      await requestWakeLock();
+      if (roomState) applyRoomState(roomState, true);
+    });
+
+    $("tap-resume-btn").addEventListener("click", () => {
+      $("tap-resume-banner").classList.add("hidden");
+      if (!roomState || !roomState.source) return;
+      const target = getTargetPosition(roomState);
+      startActivePlayer(roomState.source, target);
+    });
+
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState === "visible" && unlocked) {
+        await requestWakeLock();
+        runClockSyncBurst();
+        if (roomState && roomState.status === "playing") {
+          setTimeout(() => applyRoomState(roomState, false), 500);
+        }
+      }
+    });
+
+    $("join-room-btn").addEventListener("click", () => {
+      const val = $("room-input").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      if (!val) return;
+      roomCode = val;
+      history.replaceState(null, "", `?room=${encodeURIComponent(roomCode)}`);
+      currentLoadedUrl = "";
+      connectWS();
+      toast(`دخلت غرفة ${roomCode}`);
+    });
+
+    $("share-room-btn").addEventListener("click", async () => {
+      const shareUrl = `${location.origin}${location.pathname}?room=${encodeURIComponent(roomCode)}`;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: `Optra Speakers - ${roomCode}`, url: shareUrl });
+        } else {
+          await navigator.clipboard.writeText(shareUrl);
+          toast("تم نسخ رابط الغرفة! ابعته للباقي");
+        }
+      } catch (_) {
+        await navigator.clipboard.writeText(shareUrl).catch(() => {});
+        toast("تم نسخ رابط الغرفة");
+      }
+    });
+
+    function handleAddUrl(playImmediately) {
+      const raw = $("url-input").value.trim();
+      const parsed = parseMediaUrl(raw);
+      const warn = $("source-warning");
+      warn.classList.add("hidden");
+
+      if (!parsed || parsed.invalid) {
+        warn.innerHTML =
+          "الرابط مش واضح. حط رابط من <b>YouTube / YouTube Music / SoundCloud</b> أو رابط <b>MP3</b> مباشر.";
+        warn.classList.remove("hidden");
+        return;
+      }
+
+      if (parsed.blocked) {
+        warn.innerHTML = `روابط <b>${parsed.blocked}</b> مقفولة بحماية DRM ومابتشتغلش على أي متصفح ويب خارجي. ابحث عن نفس الأغنية من تبويب <b>بحث يوتيوب</b> فوق وهتشتغل متزامنة فورًا.`;
+        warn.classList.remove("hidden");
+        return;
+      }
+
+      if (playImmediately || !roomState?.source) {
+        sendWS({ type: "setTrack", ...parsed });
+        toast("جاري تشغيل الأغنية عند الكل...");
+      } else {
+        sendWS({ type: "addQueue", ...parsed });
+        toast("تمت الإضافة لقائمة الانتظار");
+      }
+      $("url-input").value = "";
+    }
+
+    $("play-now-btn").addEventListener("click", () => handleAddUrl(true));
+    $("add-queue-btn").addEventListener("click", () => handleAddUrl(false));
+
+    $("play-pause-btn").addEventListener("click", () => {
+      if (!roomState || !roomState.source) return;
+      if (roomState.status === "playing") {
+        sendWS({ type: "pause", trackOffset: getTargetPosition(roomState) });
+      } else {
+        sendWS({ type: "play", trackOffset: roomState.trackOffset });
+      }
+    });
+
+    $("next-btn").addEventListener("click", () => sendWS({ type: "nextTrack", auto: false }));
+
+    $("resync-btn").addEventListener("click", () => {
+      runClockSyncBurst();
+      toast("جاري إعادة ضبط التزامن...");
+      setTimeout(() => {
+        if (roomState) applyRoomState(roomState, false);
+      }, 900);
+    });
+
+    $("seek-bar").addEventListener("input", () => {
+      isUserSeeking = true;
+      $("cur-time").textContent = formatTime(Number($("seek-bar").value));
+    });
+    $("seek-bar").addEventListener("change", () => {
+      isUserSeeking = false;
+      sendWS({ type: "seek", trackOffset: Number($("seek-bar").value) });
+    });
+
+    document.querySelectorAll(".offset-btns button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.reset) localOffsetMs = 0;
+        else localOffsetMs = Math.max(-500, Math.min(500, localOffsetMs + Number(btn.dataset.delta)));
+        localStorage.setItem("optra_speakers_offset_ms", String(localOffsetMs));
+        updateOffsetUI();
+        if (roomState && roomState.status === "playing") {
+          lastHardSeekAt = 0;
+        }
+      });
+    });
+
+    function updateOffsetUI() {
+      $("offset-label").textContent = `${localOffsetMs > 0 ? "+" : ""}${localOffsetMs} ms`;
+    }
+
+    function updatePlayPauseBtn() {
+      $("play-pause-btn").textContent =
+        roomState && roomState.status === "playing" ? "⏸️ إيقاف مؤقت" : "▶️ تشغيل";
+    }
+
+    $("clear-queue-btn").addEventListener("click", () => sendWS({ type: "clearQueue" }));
+
+    function renderQueue() {
+      const list = $("queue-list");
+      const q = roomState?.queue || [];
+      $("queue-count").textContent = q.length;
+      $("clear-queue-btn").classList.toggle("hidden", q.length === 0);
+
+      if (!q.length) {
+        list.innerHTML = `<div style="color:var(--muted); font-size:0.84rem; padding:4px 0;">القائمة فاضية</div>`;
+        return;
+      }
+      list.innerHTML = q
+        .map(
+          (item, i) => `
+          <div class="queue-item">
+            <div class="queue-meta" onclick="playQ('${item.id}')" title="اضغط للتشغيل الآن">${i + 1}. ${escapeHtml(item.title)}</div>
+            <div class="queue-btns">
+              <button onclick="playQ('${item.id}')">▶️</button>
+              <button class="danger" onclick="removeQ('${item.id}')">✕</button>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    window.playQ = (id) => sendWS({ type: "playFromQueue", id });
+    window.removeQ = (id) => sendWS({ type: "removeQueue", id });
+
+    connectWS();
+  </script>
+</body>
+</html>
